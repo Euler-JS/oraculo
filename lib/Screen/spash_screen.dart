@@ -10,13 +10,14 @@ class MySplashScreen extends StatefulWidget {
   State<MySplashScreen> createState() => _MySplashScreenState();
 }
 
-class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProviderStateMixin {
+class _MySplashScreenState extends State<MySplashScreen>
+    with SingleTickerProviderStateMixin {
   // Controladores de animação
   late AnimationController _animationController;
   late Animation<double> _fadeInAnimation;
   late Animation<double> _scaleAnimation;
   late Animation<Offset> _slideAnimation;
-  
+
   // Controladores para animações do botão
   bool _showQRAnimation = false;
   Timer? _qrAnimationTimer;
@@ -24,39 +25,40 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    
+
     // Configurar animações
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     );
-    
+
     _fadeInAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
         curve: const Interval(0.0, 0.8, curve: Curves.easeOut),
       ),
     );
-    
+
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
         curve: const Interval(0.2, 0.8, curve: Curves.easeOutBack),
       ),
     );
-    
-    _slideAnimation = Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
       CurvedAnimation(
         parent: _animationController,
         curve: const Interval(0.2, 0.7, curve: Curves.easeOutCubic),
       ),
     );
-    
+
     // Iniciar a animação após um pequeno delay
     Future.delayed(const Duration(milliseconds: 200), () {
       _animationController.forward();
     });
-    
+
     // Configurar timer para mostrar a animação de QR Code
     _qrAnimationTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
       setState(() {
@@ -117,7 +119,7 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                   ),
                 ),
               ),
-              
+
               // Conteúdo principal
               AnimatedBuilder(
                 animation: _animationController,
@@ -125,136 +127,142 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                   return SingleChildScrollView(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+                        minHeight: size.height -
+                            MediaQuery.of(context).padding.top -
+                            MediaQuery.of(context).padding.bottom,
                       ),
                       child: Column(
                         children: [
-                      // Cabeçalho com indicador de versão
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              "v1.0",
-                              style: TextStyle(
-                                color: Colors.white60,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Icon(
-                                    Icons.info_outline,
-                                    color: Colors.white70,
-                                    size: 16,
-                                  ),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    "Ajuda",
-                                    style: TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      
-                      // Espaçador para centralizar logo
-                      const Spacer(),
-                      
-                      // Logo e nome do app com animações
-                      FadeTransition(
-                        opacity: _fadeInAnimation,
-                        child: ScaleTransition(
-                          scale: _scaleAnimation,
-                          child: SlideTransition(
-                            position: _slideAnimation,
-                            child: Column(
+                          // Cabeçalho com indicador de versão
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // Logo icon animado
-                                SizedBox(
-                                  height: 120,
-                                  width: 120,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      // Círculo de fundo
-                                      Container(
-                                        height: 120,
-                                        width: 120,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color(0xFF102A44).withOpacity(0.7),
-                                        ),
-                                      ),
-                                      // Círculo menor
-                                      Container(
-                                        height: 110,
-                                        width: 110,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color(0xFF00E6FB).withOpacity(0.15),
-                                        ),
-                                      ),
-                                      // Logo imagem
-                                      Image.asset(
-                                        'images/oraculo.png',
-                                        height: 120,
-                                        width: 120,
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ],
+                                const Text(
+                                  "v1.0",
+                                  style: TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 14,
                                   ),
                                 ),
-                                
-                                const SizedBox(height: 20),
-                                
-                                // Nome do app
-                                // const Text(
-                                //   "Oráculo",
-                                //   style: TextStyle(
-                                //     fontSize: 42,
-                                //     fontWeight: FontWeight.w300,
-                                //     color: Colors.white,
-                                //     letterSpacing: 3,
-                                //   ),
-                                // ),
-                                
-                                // Tagline que explica o propósito do app
-                                const SizedBox(height: 12),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.1),
+                                    color: Colors.white.withOpacity(0.15),
                                     borderRadius: BorderRadius.circular(30),
                                   ),
-                                  child: const Text(
-                                    "Controle de Acesso Simplificado",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w300,
-                                    ),
+                                  child: const Row(
+                                    children: [
+                                      Icon(
+                                        Icons.info_outline,
+                                        color: Colors.white70,
+                                        size: 16,
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        "Ajuda",
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                      ),
-                      
+
+                          // Espaçador para centralizar logo
+                          const SizedBox(height: 40.0),
+
+                          // Logo e nome do app com animações
+                          FadeTransition(
+                            opacity: _fadeInAnimation,
+                            child: ScaleTransition(
+                              scale: _scaleAnimation,
+                              child: SlideTransition(
+                                position: _slideAnimation,
+                                child: Column(
+                                  children: [
+                                    // Logo icon animado
+                                    SizedBox(
+                                      height: 120,
+                                      width: 120,
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          // Círculo de fundo
+                                          Container(
+                                            height: 120,
+                                            width: 120,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Color(0xFF102A44)
+                                                  .withOpacity(0.7),
+                                            ),
+                                          ),
+                                          // Círculo menor
+                                          Container(
+                                            height: 110,
+                                            width: 110,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Color(0xFF00E6FB)
+                                                  .withOpacity(0.15),
+                                            ),
+                                          ),
+                                          // Logo imagem
+                                          Image.asset(
+                                            'images/oraculo.png',
+                                            height: 120,
+                                            width: 120,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 20),
+                                    // Nome do app
+                                    // const Text(
+                                    //   "Oráculo",
+                                    //   style: TextStyle(
+                                    //     fontSize: 42,
+                                    //     fontWeight: FontWeight.w300,
+                                    //     color: Colors.white,
+                                    //     letterSpacing: 3,
+                                    //   ),
+                                    // ),
+
+                                    // Tagline que explica o propósito do app
+                                    const SizedBox(height: 12),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(30),
+                                      ),
+                                      child: const Text(
+                                        "Controle de Acesso Simplificado",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w300,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+
                           // Ilustração contextual animada (QR Code)
                           FadeTransition(
                             opacity: _fadeInAnimation,
@@ -262,9 +270,9 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                               padding: const EdgeInsets.only(top: 30),
                               child: AnimatedCrossFade(
                                 duration: const Duration(milliseconds: 600),
-                                crossFadeState: _showQRAnimation 
-                                  ? CrossFadeState.showFirst
-                                  : CrossFadeState.showSecond,
+                                crossFadeState: _showQRAnimation
+                                    ? CrossFadeState.showFirst
+                                    : CrossFadeState.showSecond,
                                 firstChild: Column(
                                   children: [
                                     Container(
@@ -287,13 +295,14 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                                         color: Colors.white70,
                                         fontSize: 13,
                                       ),
-                                    )
+                                    ),
                                   ],
                                 ),
                                 secondChild: Column(
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.all(6),
@@ -308,7 +317,8 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                                           ),
                                         ),
                                         Container(
-                                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 6),
                                           width: 15,
                                           height: 2,
                                           color: Colors.white24,
@@ -340,14 +350,15 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                               ),
                             ),
                           ),
-                      
-                      const Spacer(),
-                      
+
+                          const SizedBox(height: 40.0),
+
                           // Botão para escanear QR Code em card branco
                           FadeTransition(
                             opacity: _fadeInAnimation,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 30),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 30),
                               child: Card(
                                 elevation: 6,
                                 color: Colors.white,
@@ -364,9 +375,11 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                                     height: 60,
                                     alignment: Alignment.center,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.qr_code_scanner, color: Color(0xFF2D7A7B)),
+                                        Icon(Icons.qr_code_scanner,
+                                            color: Color(0xFF2D7A7B)),
                                         SizedBox(width: 12),
                                         Text(
                                           "ESCANEAR QR CODE",
@@ -395,22 +408,26 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                                 Navigator.push(
                                   context,
                                   PageRouteBuilder(
-                                    pageBuilder: (context, animation, secondaryAnimation) => const FaceRecognitionScreen(),
+                                    pageBuilder: (context, animation,
+                                            secondaryAnimation) =>
+                                        const FaceRecognitionScreen(),
                                     // ... configurações de transição
                                   ),
                                 );
                               },
-                              icon: const Icon(Icons.face, color: Color(0xFF2D7A7B)),
+                              icon: const Icon(Icons.face,
+                                  color: Color(0xFF2D7A7B)),
                               label: const Text(
                                 "USAR RECONHECIMENTO FACIAL",
                                 style: TextStyle(color: Color(0xFF2D7A7B)),
                               ),
                             ),
                           ),
-                          
+
                           // Espaçamento inferior para evitar overflow
-                          SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
-                      // ...existing code...
+                          SizedBox(
+                              height:
+                                  MediaQuery.of(context).padding.bottom + 20),
                         ],
                       ),
                     ),
@@ -423,7 +440,7 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
       ),
     );
   }
-  
+
   // Método para navegar com animação para o scanner de QR Code
   void _navigateWithAnimation(BuildContext context) {
     // Delay para efeito visual antes de navegar
@@ -431,12 +448,14 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
       Navigator.push(
         context,
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const QRScannerScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const QRScannerScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             var begin = const Offset(1.0, 0.0);
             var end = Offset.zero;
             var curve = Curves.easeInOutCubic;
-            var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+            var tween =
+                Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
             return SlideTransition(
               position: animation.drive(tween),
               child: child,
