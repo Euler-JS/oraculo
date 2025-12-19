@@ -69,7 +69,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   }
 
   Future<void> _registerAttendance(BuildContext context, String qrCode) async {
-  final url = Uri.parse('http://172.20.10.2:3000/api/attendance/register'); // Use o IP local e porta correta do backend
+  final url = Uri.parse('https://b2152bb6e6de.ngrok-free.app/api/attendance/register'); // Use o IP local e porta correta do backend
     final body = jsonEncode({
       'employee_code': qrCode,
       'auth_method': 'qr',
