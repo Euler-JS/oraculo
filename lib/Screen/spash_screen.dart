@@ -157,11 +157,11 @@ class _MySplashScreenState extends State<MySplashScreen>
 
   Future<void> _sendNfcToServer(String uid) async {
     print('UID NFC detectado: $uid');
-    uid = "AEM753";
-    final url = Uri.parse('https://b2152bb6e6de.ngrok-free.app/api/attendance/register'); // Use o IP local e porta correta do backend
+    uid = "AEM698";
+    final url = Uri.parse('https://b2152bb6e6de.ngrok-free.app/api/attendance/register');
     final body = jsonEncode({
       'employee_code': uid,
-      'auth_method': 'qr',
+      'auth_method': 'nfc',
     });
     try {
       final response = await http.post(
@@ -169,46 +169,247 @@ class _MySplashScreenState extends State<MySplashScreen>
         headers: {'Content-Type': 'application/json'},
         body: body,
       );
+      
+      Navigator.of(context).pop(); // Fechar diálogo de processamento
+      
       if (response.statusCode == 201 || response.statusCode == 200) {
-        
         final data = jsonDecode(response.body);
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(data['message'] ?? 'Registro realizado com sucesso!'),
-            backgroundColor: Colors.green,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        _showSuccessDialogAnimated(data['message'] ?? 'Registro realizado com sucesso!');
       } else {
-        Navigator.of(context).pop();
         final data = jsonDecode(response.body);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(data['message'] ?? 'Erro ao registrar ponto.'),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        _showErrorDialogAnimated(data['message'] ?? 'Erro ao registrar ponto.');
       }
     } catch (e) {
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Erro de conexão: $e'),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 3),
-        ),
-      );
+      _showErrorDialogAnimated('Erro de conexão: $e');
     }
-    // Future.delayed(const Duration(seconds: 3), () {
-    //   Navigator.of(context).pushAndRemoveUntil(
-    //     MaterialPageRoute(builder: (context) => MySplashScreen()),
-    //     (route) => false,
-    //   );
-    //   _isRegistering = false;
-    // });
-      
+  }
+  
+  // Diálogo de sucesso animado e chamativo
+  void _showSuccessDialogAnimated(String message) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        elevation: 10,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(30),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF10B981), // Verde vibrante
+                Color(0xFF059669), // Verde mais escuro
+              ],
+            ),
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xFF10B981).withOpacity(0.5),
+                blurRadius: 30,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Ícone animado
+              TweenAnimationBuilder(
+                duration: Duration(milliseconds: 600),
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                builder: (context, double value, child) {
+                  return Transform.scale(
+                    scale: value,
+                    child: Container(
+                      padding: EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.check_circle,
+                        color: Color(0xFF10B981),
+                        size: 60,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              
+              SizedBox(height: 20),
+              
+              // Título
+              Text(
+                'SUCESSO!',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 2,
+                ),
+              ),
+              
+              SizedBox(height: 15),
+              
+              // Mensagem
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.white.withOpacity(0.95),
+                  height: 1.5,
+                ),
+              ),
+              
+              SizedBox(height: 25),
+              
+              // Botão
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Color(0xFF10B981),
+                  padding: EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  elevation: 5,
+                ),
+                child: Text(
+                  'OK',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    
+    // Auto-fechar após 3 segundos
+    Future.delayed(Duration(seconds: 3), () {
+      if (Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      }
+    });
+  }
+  
+  // Diálogo de erro animado e chamativo
+  void _showErrorDialogAnimated(String message) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        elevation: 10,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(30),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFEF4444), // Vermelho vibrante
+                Color(0xFFDC2626), // Vermelho mais escuro
+              ],
+            ),
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xFFEF4444).withOpacity(0.5),
+                blurRadius: 30,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Ícone animado com shake
+              TweenAnimationBuilder(
+                duration: Duration(milliseconds: 600),
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                builder: (context, double value, child) {
+                  return Transform.scale(
+                    scale: value,
+                    child: Container(
+                      padding: EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.error_outline,
+                        color: Color(0xFFEF4444),
+                        size: 60,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              
+              SizedBox(height: 20),
+              
+              // Título
+              Text(
+                'ERRO!',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 2,
+                ),
+              ),
+              
+              SizedBox(height: 15),
+              
+              // Mensagem
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.white.withOpacity(0.95),
+                  height: 1.5,
+                ),
+              ),
+              
+              SizedBox(height: 25),
+              
+              // Botão
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Color(0xFFEF4444),
+                  padding: EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  elevation: 5,
+                ),
+                child: Text(
+                  'TENTAR NOVAMENTE',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
   
 
