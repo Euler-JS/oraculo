@@ -122,8 +122,13 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
               AnimatedBuilder(
                 animation: _animationController,
                 builder: (context, child) {
-                  return Column(
-                    children: [
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+                      ),
+                      child: Column(
+                        children: [
                       // Cabeçalho com indicador de versão
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -250,160 +255,165 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                         ),
                       ),
                       
-                      // Ilustração contextual animada (QR Code)
-                      FadeTransition(
-                        opacity: _fadeInAnimation,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 40),
-                          child: AnimatedCrossFade(
-                            duration: const Duration(milliseconds: 600),
-                            crossFadeState: _showQRAnimation 
-                              ? CrossFadeState.showFirst
-                              : CrossFadeState.showSecond,
-                            firstChild: Column(
-                              children: [
-                                Container(
-                                  height: 80,
-                                  width: 80,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Icon(
-                                    Icons.qr_code_scanner,
-                                    color: const Color(0xFF2D7A7B),
-                                    size: 50,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  "Escaneie para registrar",
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 14,
-                                  ),
-                                )
-                              ],
-                            ),
-                            secondChild: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                          // Ilustração contextual animada (QR Code)
+                          FadeTransition(
+                            opacity: _fadeInAnimation,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 30),
+                              child: AnimatedCrossFade(
+                                duration: const Duration(milliseconds: 600),
+                                crossFadeState: _showQRAnimation 
+                                  ? CrossFadeState.showFirst
+                                  : CrossFadeState.showSecond,
+                                firstChild: Column(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(8),
+                                      height: 70,
+                                      width: 70,
                                       decoration: BoxDecoration(
-                                        color: Colors.white24,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.login,
                                         color: Colors.white,
-                                        size: 25,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Icon(
+                                        Icons.qr_code_scanner,
+                                        color: const Color(0xFF2D7A7B),
+                                        size: 40,
                                       ),
                                     ),
-                                    Container(
-                                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                                      width: 20,
-                                      height: 2,
-                                      color: Colors.white24,
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white24,
-                                        shape: BoxShape.circle,
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      "Escaneie para registrar",
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 13,
                                       ),
-                                      child: const Icon(
-                                        Icons.logout,
-                                        color: Colors.white,
-                                        size: 25,
+                                    )
+                                  ],
+                                ),
+                                secondChild: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white24,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.login,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                        Container(
+                                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                                          width: 15,
+                                          height: 2,
+                                          color: Colors.white24,
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white24,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.logout,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      "Controle de entrada e saída",
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 13,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  "Controle de entrada e saída",
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        ),
-                      ),
                       
                       const Spacer(),
                       
-                      // Botão para escanear QR Code em card branco
-                      FadeTransition(
-                        opacity: _fadeInAnimation,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30),
-                          child: Card(
-                            elevation: 6,
-                            color: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(32),
-                            ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(32),
-                              onTap: () {
-                                _navigateWithAnimation(context);
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                height: 64,
-                                alignment: Alignment.center,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.qr_code_scanner, color: Color(0xFF2D7A7B)),
-                                    SizedBox(width: 12),
-                                    Text(
-                                      "ESCANEAR QR CODE",
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF2D7A7B),
-                                        letterSpacing: 1.2,
-                                      ),
+                          // Botão para escanear QR Code em card branco
+                          FadeTransition(
+                            opacity: _fadeInAnimation,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 30),
+                              child: Card(
+                                elevation: 6,
+                                color: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(32),
+                                ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(32),
+                                  onTap: () {
+                                    _navigateWithAnimation(context);
+                                  },
+                                  child: Container(
+                                    width: double.infinity,
+                                    height: 60,
+                                    alignment: Alignment.center,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.qr_code_scanner, color: Color(0xFF2D7A7B)),
+                                        SizedBox(width: 12),
+                                        Text(
+                                          "ESCANEAR QR CODE",
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF2D7A7B),
+                                            letterSpacing: 1.0,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
 
-                      const SizedBox(height: 40),
+                          const SizedBox(height: 20),
 
-                      // Botão de reconhecimento facial após o botão principal
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 30),
-                        child: TextButton.icon(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              PageRouteBuilder(
-                                pageBuilder: (context, animation, secondaryAnimation) => const FaceRecognitionScreen(),
-                                // ... configurações de transição
+                          // Botão de reconhecimento facial após o botão principal
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            child: TextButton.icon(
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  PageRouteBuilder(
+                                    pageBuilder: (context, animation, secondaryAnimation) => const FaceRecognitionScreen(),
+                                    // ... configurações de transição
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.face, color: Color(0xFF2D7A7B)),
+                              label: const Text(
+                                "USAR RECONHECIMENTO FACIAL",
+                                style: TextStyle(color: Color(0xFF2D7A7B)),
                               ),
-                            );
-                          },
-                          icon: const Icon(Icons.face, color: Color(0xFF2D7A7B)),
-                          label: const Text(
-                            "USAR RECONHECIMENTO FACIAL",
-                            style: TextStyle(color: Color(0xFF2D7A7B)),
+                            ),
                           ),
-                        ),
-                      ),
+                          
+                          // Espaçamento inferior para evitar overflow
+                          SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
                       // ...existing code...
-                    ],
+                        ],
+                      ),
+                    ),
                   );
                 },
               ),
