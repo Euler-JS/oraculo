@@ -14,6 +14,8 @@ class QRScannerScreen extends StatefulWidget {
 class _QRScannerScreenState extends State<QRScannerScreen> {
   MobileScannerController cameraController = MobileScannerController();
   bool _isRegistering = false;
+  bool _torchOn = false;
+  CameraFacing _facing = CameraFacing.back;
 
   @override
   Widget build(BuildContext context) {
@@ -24,33 +26,23 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         actions: [
           IconButton(
             color: Colors.white,
-            icon: ValueListenableBuilder(
-              valueListenable: cameraController.torchState,
-              builder: (context, state, child) {
-                switch (state) {
-                  case TorchState.off:
-                    return const Icon(Icons.flash_off);
-                  case TorchState.on:
-                    return const Icon(Icons.flash_on);
-                }
-              },
-            ),
-            onPressed: () => cameraController.toggleTorch(),
+            icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
+            onPressed: () {
+              setState(() {
+                _torchOn = !_torchOn;
+              });
+              cameraController.toggleTorch();
+            },
           ),
           IconButton(
             color: Colors.white,
-            icon: ValueListenableBuilder(
-              valueListenable: cameraController.cameraFacingState,
-              builder: (context, state, child) {
-                switch (state) {
-                  case CameraFacing.front:
-                    return const Icon(Icons.camera_front);
-                  case CameraFacing.back:
-                    return const Icon(Icons.camera_rear);
-                }
-              },
-            ),
-            onPressed: () => cameraController.switchCamera(),
+            icon: Icon(_facing == CameraFacing.front ? Icons.camera_front : Icons.camera_rear),
+            onPressed: () {
+              cameraController.switchCamera();
+              setState(() {
+                _facing = _facing == CameraFacing.front ? CameraFacing.back : CameraFacing.front;
+              });
+            },
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:oraculo/Screen/face_recognition_screen.dart';
 import 'package:oraculo/Screen/qr_scanner.dart';
 import 'dart:async'; // Para as animações
 
@@ -17,7 +18,6 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
   late Animation<Offset> _slideAnimation;
   
   // Controladores para animações do botão
-  bool _isButtonHovered = false;
   bool _showQRAnimation = false;
   Timer? _qrAnimationTimer;
 
@@ -338,130 +338,71 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
                       
                       const Spacer(),
                       
-                      // Botão de iniciar
+                      // Botão para escanear QR Code em card branco
                       FadeTransition(
                         opacity: _fadeInAnimation,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 30),
-                          child: GestureDetector(
-                            onTap: () {
-                              _navigateWithAnimation(context);
-                            },
-                            onHorizontalDragEnd: (details) {
-                              if (details.primaryVelocity! > 0) {
+                          child: Card(
+                            elevation: 6,
+                            color: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(32),
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(32),
+                              onTap: () {
                                 _navigateWithAnimation(context);
-                              }
-                            },
-                            child: StatefulBuilder(
-                              builder: (context, setState) {
-                                return MouseRegion(
-                                  onEnter: (_) => setState(() => _isButtonHovered = true),
-                                  onExit: (_) => setState(() => _isButtonHovered = false),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    width: size.width,
-                                    height: 64,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(32),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(_isButtonHovered ? 0.2 : 0.1),
-                                          blurRadius: _isButtonHovered ? 15 : 10,
-                                          offset: const Offset(0, 5),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Stack(
-                                      children: [
-                                        // Indicador de deslize
-                                        Positioned(
-                                          left: 20,
-                                          top: 0,
-                                          bottom: 0,
-                                          child: AnimatedOpacity(
-                                            duration: const Duration(milliseconds: 200),
-                                            opacity: 0.8,
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Icon(
-                                                  Icons.arrow_forward,
-                                                  color: const Color(0xFF2D7A7B).withOpacity(0.3),
-                                                  size: 18,
-                                                ),
-                                                Icon(
-                                                  Icons.arrow_forward,
-                                                  color: const Color(0xFF2D7A7B).withOpacity(0.5),
-                                                  size: 18,
-                                                ),
-                                                Icon(
-                                                  Icons.arrow_forward,
-                                                  color: const Color(0xFF2D7A7B).withOpacity(0.7),
-                                                  size: 18,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        
-                                        // Texto e ícone principal
-                                                            Center(
-                                                              child: const Text(
-                                                                "COMEÇAR AGORA",
-                                                                style: TextStyle(
-                                                                  fontSize: 18,
-                                                                  fontWeight: FontWeight.w600,
-                                                                  color: Color(0xFF2D7A7B),
-                                                                  letterSpacing: 1.2,
-                                                                ),
-                                                              ),
-                                                            ),
-                                        
-                                        // Círculo de ícone
-                                        Positioned(
-                                          right: 8,
-                                          top: 8,
-                                          child: AnimatedContainer(
-                                            duration: const Duration(milliseconds: 200),
-                                            height: 48,
-                                            width: 48,
-                                            decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
-                                                begin: Alignment.topLeft,
-                                                end: Alignment.bottomRight,
-                                                colors: [
-                                                  Color(0xFF3A8C8D),
-                                                  Color(0xFF2D7A7B),
-                                                ],
-                                              ),
-                                              borderRadius: BorderRadius.circular(24),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: const Color(0xFF2D7A7B).withOpacity(0.3),
-                                                  blurRadius: _isButtonHovered ? 8 : 0,
-                                                  spreadRadius: _isButtonHovered ? 2 : 0,
-                                                ),
-                                              ],
-                                            ),
-                                            child: const Icon(
-                                              Icons.arrow_forward,
-                                              color: Colors.white,
-                                              size: 28,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
                               },
+                              child: Container(
+                                width: double.infinity,
+                                height: 64,
+                                alignment: Alignment.center,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.qr_code_scanner, color: Color(0xFF2D7A7B)),
+                                    SizedBox(width: 12),
+                                    Text(
+                                      "ESCANEAR QR CODE",
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF2D7A7B),
+                                        letterSpacing: 1.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                      
+
                       const SizedBox(height: 40),
+
+                      // Botão de reconhecimento facial após o botão principal
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 30),
+                        child: TextButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder: (context, animation, secondaryAnimation) => const FaceRecognitionScreen(),
+                                // ... configurações de transição
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.face, color: Color(0xFF2D7A7B)),
+                          label: const Text(
+                            "USAR RECONHECIMENTO FACIAL",
+                            style: TextStyle(color: Color(0xFF2D7A7B)),
+                          ),
+                        ),
+                      ),
+                      // ...existing code...
                     ],
                   );
                 },
@@ -475,36 +416,25 @@ class _MySplashScreenState extends State<MySplashScreen> with SingleTickerProvid
   
   // Método para navegar com animação para o scanner de QR Code
   void _navigateWithAnimation(BuildContext context) {
-    // Animação de pressionar botão
-    setState(() {
-      _isButtonHovered = true;
-    });
-    
     // Delay para efeito visual antes de navegar
-    Future.delayed(const Duration(milliseconds: 150), () {
-      setState(() {
-        _isButtonHovered = false;
-      });
-      
-      Future.delayed(const Duration(milliseconds: 100), () {
-        Navigator.push(
-          context,
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => const QRScannerScreen(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              var begin = const Offset(1.0, 0.0);
-              var end = Offset.zero;
-              var curve = Curves.easeInOutCubic;
-              var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-              return SlideTransition(
-                position: animation.drive(tween),
-                child: child,
-              );
-            },
-            transitionDuration: const Duration(milliseconds: 500),
-          ),
-        );
-      });
+    Future.delayed(const Duration(milliseconds: 250), () {
+      Navigator.push(
+        context,
+        PageRouteBuilder(
+          pageBuilder: (context, animation, secondaryAnimation) => const QRScannerScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            var begin = const Offset(1.0, 0.0);
+            var end = Offset.zero;
+            var curve = Curves.easeInOutCubic;
+            var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+            return SlideTransition(
+              position: animation.drive(tween),
+              child: child,
+            );
+          },
+          transitionDuration: const Duration(milliseconds: 500),
+        ),
+      );
     });
   }
 }
