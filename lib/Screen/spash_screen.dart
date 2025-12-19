@@ -154,15 +154,72 @@ class _MySplashScreenState extends State<MySplashScreen>
   }
   
   // Enviar dados NFC para o servidor
+
   Future<void> _sendNfcToServer(String uid) async {
+    print('UID NFC detectado: $uid');
+    uid = "AEM753";
+    final url = Uri.parse('https://b2152bb6e6de.ngrok-free.app/api/attendance/register'); // Use o IP local e porta correta do backend
+    final body = jsonEncode({
+      'employee_code': uid,
+      'auth_method': 'qr',
+    });
     try {
       final response = await http.post(
-        Uri.parse('http://seu-servidor.com/api/attendance/nfc'),
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: body,
+      );
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        
+        final data = jsonDecode(response.body);
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(data['message'] ?? 'Registro realizado com sucesso!'),
+            backgroundColor: Colors.green,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      } else {
+        Navigator.of(context).pop();
+        final data = jsonDecode(response.body);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(data['message'] ?? 'Erro ao registrar ponto.'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erro de conexão: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+    // Future.delayed(const Duration(seconds: 3), () {
+    //   Navigator.of(context).pushAndRemoveUntil(
+    //     MaterialPageRoute(builder: (context) => MySplashScreen()),
+    //     (route) => false,
+    //   );
+    //   _isRegistering = false;
+    // });
+      
+  }
+  
+
+  Future<void> _sendNfcToServerOld(String uid) async {
+    try {
+      final response = await http.post(
+        Uri.parse('https://b2152bb6e6de.ngrok-free.app/api/attendance/register'), // Use o IP local e porta correta do backend
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'nfc_uid': uid,
-          'timestamp': DateTime.now().toIso8601String(),
-          'device_id': 'flutter_app',
+          'employee_code': uid,
+          'auth_method': 'qr',
         }),
       );
       
