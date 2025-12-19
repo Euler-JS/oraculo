@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:oraculo/Screen/face_recognition_screen.dart';
 import 'package:oraculo/Screen/qr_scanner.dart';
-import 'dart:async'; // Para as animações
+import 'dart:async';
+import 'package:nfc_manager/nfc_manager.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class MySplashScreen extends StatefulWidget {
   const MySplashScreen({super.key});
@@ -21,6 +24,10 @@ class _MySplashScreenState extends State<MySplashScreen>
   // Controladores para animações do botão
   bool _showQRAnimation = false;
   Timer? _qrAnimationTimer;
+  
+  // Controle NFC
+  bool _isNfcAvailable = false;
+  bool _isProcessingNfc = false;
 
   @override
   void initState() {
@@ -65,12 +72,194 @@ class _MySplashScreenState extends State<MySplashScreen>
         _showQRAnimation = !_showQRAnimation;
       });
     });
+    
+    // Inicializar NFC
+    _initNfc();
+  }
+  
+  // Inicializar sessão NFC
+  Future<void> _initNfc() async {
+    bool isAvailable = await NfcManager.instance.isAvailable();
+    setState(() {
+      _isNfcAvailable = isAvailable;
+    });
+    
+    if (isAvailable) {
+      // Iniciar sessão de leitura NFC
+      NfcManager.instance.startSession(
+        onDiscovered: (NfcTag tag) async {
+          await _handleNfcTag(tag);
+        },
+      );
+    }
+  }
+  
+  // Processar tag NFC detectada
+  Future<void> _handleNfcTag(NfcTag tag) async {
+    if (_isProcessingNfc) return;
+    
+    setState(() {
+      _isProcessingNfc = true;
+    });
+    
+    try {
+      // Extrair UID do cartão NFC
+      String uid = '';
+      
+      // Tentar obter ID de diferentes tipos de tags
+      if (tag.data['nfca'] != null) {
+        final nfcA = tag.data['nfca'];
+        final identifier = nfcA['identifier'] as List<int>?;
+        if (identifier != null) {
+          uid = identifier.map((e) => e.toRadixString(16).padLeft(2, '0')).join(':').toUpperCase();
+        }
+      } else if (tag.data['nfcb'] != null) {
+        final nfcB = tag.data['nfcb'];
+        final identifier = nfcB['identifier'] as List<int>?;
+        if (identifier != null) {
+          uid = identifier.map((e) => e.toRadixString(16).padLeft(2, '0')).join(':').toUpperCase();
+        }
+      } else if (tag.data['nfcf'] != null) {
+        final nfcF = tag.data['nfcf'];
+        final identifier = nfcF['identifier'] as List<int>?;
+        if (identifier != null) {
+          uid = identifier.map((e) => e.toRadixString(16).padLeft(2, '0')).join(':').toUpperCase();
+        }
+      } else if (tag.data['nfcv'] != null) {
+        final nfcV = tag.data['nfcv'];
+        final identifier = nfcV['identifier'] as List<int>?;
+        if (identifier != null) {
+          uid = identifier.map((e) => e.toRadixString(16).padLeft(2, '0')).join(':').toUpperCase();
+        }
+      }
+      
+      if (uid.isEmpty) {
+        _showErrorDialog('Cartão NFC inválido');
+        return;
+      }
+      
+      // Mostrar feedback visual
+      _showProcessingDialog(uid);
+      
+      // Enviar para o servidor
+      await _sendNfcToServer(uid);
+      
+    } catch (e) {
+      _showErrorDialog('Erro ao processar cartão: $e');
+    } finally {
+      setState(() {
+        _isProcessingNfc = false;
+      });
+    }
+  }
+  
+  // Enviar dados NFC para o servidor
+  Future<void> _sendNfcToServer(String uid) async {
+    try {
+      final response = await http.post(
+        Uri.parse('http://seu-servidor.com/api/attendance/nfc'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'nfc_uid': uid,
+          'timestamp': DateTime.now().toIso8601String(),
+          'device_id': 'flutter_app',
+        }),
+      );
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        Navigator.of(context).pop(); // Fechar diálogo de processamento
+        _showSuccessDialog(data['message'] ?? 'Presença registrada com sucesso!');
+      } else {
+        Navigator.of(context).pop();
+        _showErrorDialog('Erro ao registrar presença');
+      }
+    } catch (e) {
+      Navigator.of(context).pop();
+      _showErrorDialog('Erro de conexão: $e');
+    }
+  }
+  
+  // Mostrar diálogo de processamento
+  void _showProcessingDialog(String uid) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 20),
+            Text(
+              'Processando cartão...',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'ID: $uid',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  // Mostrar diálogo de sucesso
+  void _showSuccessDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Icon(Icons.check_circle, color: Colors.green, size: 30),
+            SizedBox(width: 10),
+            Text('Sucesso!'),
+          ],
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  // Mostrar diálogo de erro
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Icon(Icons.error, color: Colors.red, size: 30),
+            SizedBox(width: 10),
+            Text('Erro'),
+          ],
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void dispose() {
     _animationController.dispose();
     _qrAnimationTimer?.cancel();
+    NfcManager.instance.stopSession();
     super.dispose();
   }
 
